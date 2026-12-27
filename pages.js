@@ -65,7 +65,13 @@ var FORMS = {
     var tot=X.filter(function(x){ return ok(x,f); }), libre=!(f.y||f.s||f.z||$('q').value.trim());
     var r=libre?tot.filter(function(x){ return !x.une; }):tot, n=Math.max(1,Math.ceil(r.length/P)); pg=Math.min(pg,n);
     var vus=r.slice((pg-1)*P,pg*P); X.forEach(function(x){ x.e.hidden=vus.indexOf(x)<0; });
-    $('nb').textContent=tot.length?tot.length+(tot.length>1?' résultats':' résultat'):'Aucun résultat'; $('efface').hidden=libre;
+    $('nb').textContent=tot.length?tot.length+(tot.length>1?' résultats':' résultat'):'Aucun résultat'; $('efface').hidden=libre; document.querySelector('.etat').classList.toggle('libre',libre);
+    var choix=['z','s'].filter(function(k){ return f[k]; }); $('combien').hidden=!choix.length; $('combien').textContent=choix.length;
+    $('voir').textContent=tot.length?'Voir '+$('nb').textContent:'Aucun résultat';
+    $('actifs').replaceChildren.apply($('actifs'),choix.map(function(k){
+      var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Retirer '+f[k]); b.innerHTML='<span></span><span aria-hidden="true">×</span>'; b.firstChild.textContent=f[k];
+      b.addEventListener('click',function(){ f[k]=''; pg=1; liste(); }); return b;
+    }));
     boutons.forEach(function(b){
       var k=b.dataset.f, v=b.dataset.v, c=Object.assign({},f), q; c[k]=v; q=X.filter(function(x){ return ok(x,c); }).length;
       b.setAttribute('aria-pressed',f[k]===v); b.lastElementChild.textContent=q; b.disabled=!q&&f[k]!==v;
@@ -79,6 +85,12 @@ var FORMS = {
   $('q').addEventListener('input',function(){ pg=1; liste(); });
   $('efface').addEventListener('click',function(){ f={y:'',s:'',z:''}; $('q').value=''; pg=1; liste(); });
   $('pages').addEventListener('click',function(e){ var b=e.target.closest('[data-p]'); if(b){ pg=+b.dataset.p; liste(true); } });
-  document.querySelector('.ouvre').addEventListener('click',function(e){ e.currentTarget.setAttribute('aria-expanded',document.querySelector('.tri').classList.toggle('ouvert')); });
+  /* Au téléphone, côte et sport s'ouvrent dans un panneau en bas de l'écran. */
+  var d=$('filtres');
+  $('ouvre').addEventListener('click',function(){ d.showModal(); });
+  [$('voir'),$('ferme-filtres')].forEach(function(b){ b.addEventListener('click',function(){ d.close(); }); });
+  d.addEventListener('click',function(e){ if(e.target===d) d.close(); });
+  $('efface-filtres').addEventListener('click',function(){ f.z=f.s=''; pg=1; liste(); });
+  matchMedia('(min-width:761px)').addEventListener('change',function(m){ if(m.matches&&d.open) d.close(); });
   liste();
 })();
