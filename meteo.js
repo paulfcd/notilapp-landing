@@ -7,8 +7,8 @@
 
    Réglages facultatifs sur le <div> :
      data-jours="1", "3" (par défaut) ou "7"
-     data-vue="live"      s'ouvre sur le vent en direct
-     data-live="non"      les prévisions seulement
+     data-live="oui"      ajoute le bouton « Live » : fiches spots seulement, jamais dans un article
+     data-vue="live"      avec data-live="oui", s'ouvre sur le vent en direct
 
    Les noms de spots sont ceux de donnees/spots-publics.csv (dépôt notil-pro). Les données viennent de petits fichiers
    écrits par notre serveur (meteo.marindemain.com). S'il ne répond pas, ou si le relevé a plus de 24 heures, le bloc
@@ -52,9 +52,9 @@
   }
 
   function pose(el){
-    var nom = el.dataset.meteo, sansLive = el.dataset.live === 'non';
+    var nom = el.dataset.meteo, avecLive = el.dataset.live === 'oui';
     if(!/^[a-z0-9-]+$/.test(nom)) return el.remove();
-    Promise.all([lire('previsions/' + nom + '.json'), sansLive ? null : lire('vent/' + nom + '.json').catch(function(){ return null; }), script()]).then(function(r){
+    Promise.all([lire('previsions/' + nom + '.json'), avecLive ? lire('vent/' + nom + '.json').catch(function(){ return null; }) : null, script()]).then(function(r){
       var p = r[0], v = r[1];
       if(Date.now() - Date.parse(p.releve) > 864e5) throw new Error('relevé ancien');
       var vent = v && direct(v), maree = p.marees.length > 1, jours = +el.dataset.jours, bloc = document.createElement('div');
@@ -64,7 +64,7 @@
         days: [1, 3, 7].indexOf(jours) >= 0 ? jours : 3, profile: 'site',
         source: function(){ return Promise.resolve(donnees(p)); },
         live: vent && vent.stations.length ? function(){ return Promise.resolve(vent); } : null,
-        liveOpen: el.dataset.vue === 'live',
+        liveOpen: avecLive && el.dataset.vue === 'live',
         /* Une mesure à terre n'est pas le vent sur l'eau : la station et sa distance sont toujours écrites. */
         foot: function(s){
           return s ? s.nom + ' (' + (NotilForecast.LIVE.types[s.type] || s.type) + '), à ' + String(s.distanceKm).replace('.', ',') + ' km. Météo-France.'
