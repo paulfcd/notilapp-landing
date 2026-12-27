@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /contenu/
+Disallow: /outils/
+
+Sitemap: https://marindemain.com/sitemap.xml
