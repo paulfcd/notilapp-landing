@@ -8,7 +8,7 @@ Réglages : type (article, spot, sport), titre, desc, chemin, cote, sport, photo
 picto (page sport) ; date et minutes (article) ; une (article affiché en tête du blog).
 Ne pas modifier à la main les fichiers de blog/ et spots/ : ils sont réécrits à chaque passage.
 """
-import html,json,re,shutil
+import hashlib,html,json,re,shutil
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent; SITE='https://marindemain.com'
 e=lambda t:html.escape(t,quote=True)
@@ -21,6 +21,9 @@ accueil=(R/'index.html').read_text()
 bloc=lambda a,b:accueil[accueil.index(a):accueil.index(b)+len(b)]
 pied=bloc('<footer class="pied"','</footer>').replace('src="logo.png"','src="/logo.png"')
 fenetre=bloc('<dialog id="wl"','</dialog>')
+
+# Le numéro change avec le fichier : le navigateur ne garde pas un ancien style.
+ver=lambda f:f'/{f}?v='+hashlib.md5((R/f).read_bytes()).hexdigest()[:8]
 
 def page(chemin,titre,desc,corps,photo,ld,meteo=False,genre='website'):
     assert '—' not in corps+titre+desc, chemin
@@ -48,7 +51,7 @@ def page(chemin,titre,desc,corps,photo,ld,meteo=False,genre='website'):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="{ver('pages.css')}">
 <script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':ld},ensure_ascii=False)}</script>
 </head>
 <body>
@@ -59,7 +62,7 @@ def page(chemin,titre,desc,corps,photo,ld,meteo=False,genre='website'):
 {pied}
 </div>
 {fenetre}
-<script src="/pages.js" defer></script>
+<script src="{ver('pages.js')}" defer></script>
 {'<script src="/meteo.js" defer></script>' if meteo else ''}
 </body>
 </html>
@@ -82,15 +85,22 @@ sports_de=lambda d:[d['sport']] if d['type']!='spot' else [p['sport'] for p in p
 def fiche(d):
     pic=f'<img class="pic" src="/img/{d["picto"]}" alt="">' if d.get('picto') else ''
     return f'<a class="fic" href="{d["chemin"]}" data-y="{d["type"]}" data-s="{e("|".join(sports_de(d)))}" data-z="{e(d["cote"])}"{" data-une" if d is une else ""}><span class="ph"><img src="/img/{d["photo"]}" alt="" loading="lazy">{pic}</span><small>{NOM[d["type"]]}</small><strong>{nb(d["titre"])}</strong></a>'
-bouton=lambda k,v,l:f'<button type="button" data-f="{k}" data-v="{e(v)}"><span>{l}</span><i></i></button>'
+bouton=lambda k,v,l,c='':f'<button type="button"{c} data-f="{k}" data-v="{e(v)}"><span>{l}</span><i></i></button>'
 cotes=[c for c in ('Côte d’Opale','Baie de Somme','Normandie') if any(d['cote']==c for d in pages)]
 sports=sorted({s for d in pages for s in sports_de(d)})
+ico=lambda d,w=20:f'<svg width="{w}" height="{w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
+LOUPE=ico('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')
+REGLAGES=ico('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>')
+VAGUES=ico('<path d="M3 9c3-3 6-3 9 0s6 3 9 0M3 16c3-3 6-3 9 0s6 3 9 0"/>',24)
+PICTO={d['sport']:f'<img src="/img/{d["picto"]}" alt="" width="38" height="38">' for d in pages if d.get('picto')}
 desc='Les spots, les sports nautiques et nos articles, de la Côte d’Opale à la Normandie.'
 page('/blog/','Le blog : spots, sports nautiques et articles',desc,f'''<div class="large"><div class="entete"><header class="tete"><h1>Le blog</h1><p class="sous">Les spots, les sports et nos articles, de la Côte d’Opale à la Normandie.</p></header><a class="vedette" href="{une['chemin']}"><img src="/img/{une['photo']}" alt=""><strong>{nb(une['titre'])}</strong></a></div>
-<main class="hub"><aside class="tri" aria-label="Trier"><label class="cherche"><span>Rechercher</span><input id="q" type="search" placeholder="Une plage, un sport…" aria-label="Rechercher une plage ou un sport"></label>
-<div class="rub">{bouton('y','','Tout')}{bouton('y','article','Articles')}{bouton('y','spot','Spots')}{bouton('y','sport','Sports par spot')}</div>
-<button type="button" class="ouvre" aria-expanded="false">Filtrer par côte ou par sport</button>
-<div class="plus-tri"><b>Côte</b><div class="puces">{''.join(bouton('z',c,c) for c in cotes)}</div><b>Sport</b><div class="puces">{''.join(bouton('s',s,s) for s in sports)}</div></div></aside>
+<main class="hub"><div class="tri" role="search"><div class="cherche"><label for="q">Rechercher</label><div class="champ">{LOUPE}<input id="q" type="search" enterkeyhint="search" placeholder="Une plage, un sport…"><button type="button" class="ouvre" id="ouvre" aria-haspopup="dialog" aria-label="Filtrer par côte et par sport">{REGLAGES}<b id="combien" hidden></b></button></div></div>
+<div class="rub">{bouton('y','','Tout')}{bouton('y','article','Articles')}{bouton('y','spot','Spots')}{bouton('y','sport','Sports<span class="long"> par spot</span>')}</div>
+<div class="actifs" id="actifs"></div>
+<dialog class="plus-tri" id="filtres" aria-labelledby="filtres-t"><div class="ft"><h2 id="filtres-t">Filtrer</h2><button type="button" id="ferme-filtres" aria-label="Fermer">×</button></div>
+<div class="fc"><b>Côte</b><div class="puces">{bouton('z','','Toutes',' class="tel"')}{''.join(bouton('z',c,c) for c in cotes)}</div><b>Sport</b><div class="puces sp">{bouton('s','',VAGUES+'Tous les sports',' class="tel"')}{''.join(bouton('s',x,PICTO.get(x,'')+x) for x in sports)}</div></div>
+<div class="fb"><button type="button" class="ef" id="efface-filtres">Effacer</button><button type="button" class="btn" id="voir"></button></div></dialog></div>
 <section><div class="etat" aria-live="polite"><strong id="nb"></strong><button type="button" id="efface" hidden>Tout effacer</button></div><div class="grille" id="grille">
 {chr(10).join(map(fiche,une_premiere))}
 </div><nav class="pages" id="pages" aria-label="Pages"></nav></section></main></div>''',une['photo'],[org,{'@type':'CollectionPage','name':'Le blog','url':SITE+'/blog/','description':desc,'inLanguage':'fr'}])
