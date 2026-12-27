@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Essai du tableau météo</title>
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#FBF5E6;color:#13202D;font:16px/1.6 'Instrument Sans','Helvetica Neue',Helvetica,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15;letter-spacing:-.02em}
+h2{margin-top:44px}
+</style>
+</head>
+<body>
+<main>
+<h1>Essai du tableau météo</h1>
+<h2>Dans un article : Berck, 3 jours</h2>
+<div data-meteo="berck"></div>
+<h2>Sur une fiche spot : Hardelot, avec le live</h2>
+<div data-meteo="hardelot" data-live="oui"></div>
+<h2>Dans un article : Wimereux, 7 jours</h2>
+<div data-meteo="wimereux" data-jours="7"></div>
+</main>
+<script src="/meteo.js" defer></script>
+</body>
+</html>
