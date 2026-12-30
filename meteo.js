@@ -6,8 +6,8 @@
      <script src="/meteo.js" defer></script>
 
    Réglages facultatifs sur le <div> :
-     data-jours="1", "3" (par défaut) ou "7"
-     data-live="oui"      ajoute le bouton « Live » : fiches spots seulement, jamais dans un article
+     data-jours="1", "3" ou "7" (par défaut)
+     data-live="oui"      ajoute le bouton « Live » : fiches spots, sports et articles du blog, jamais sur une fiche école
      data-vue="live"      avec data-live="oui", s'ouvre sur le vent en direct
 
    Les noms de spots sont ceux de donnees/spots-publics.csv (dépôt notil-pro). Les données viennent de petits fichiers
@@ -61,7 +61,7 @@
       el.replaceChildren(bloc);
       NotilForecast.mount(bloc, {
         spot: {name: p.spot.nom, lat: p.spot.latitude, lon: p.spot.longitude},
-        days: [1, 3, 7].indexOf(jours) >= 0 ? jours : 3, profile: 'site',
+        days: [1, 3, 7].indexOf(jours) >= 0 ? jours : 7, profile: 'site',
         source: function(){ return Promise.resolve(donnees(p)); },
         live: vent && vent.stations.length ? function(){ return Promise.resolve(vent); } : null,
         liveOpen: avecLive && el.dataset.vue === 'live',
