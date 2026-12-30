@@ -67,7 +67,7 @@ const NotilForecast = (() => {
     zooms: [3, 6, 12, 24, 48], zoom: 6,
     dot: 3,                                      // heures : la pastille du bouton « Live » suit la plus forte rafale sur cette durée
     fresh: 30,                                   // minutes : au-delà, « pas de mesure récente »
-    gap: 13,                                     // minutes : au-delà, la courbe s'interrompt (passe manquée)
+    gap: 60,                                     // minutes : au-delà, la courbe s'interrompt (station vraiment muette)
     types: {plage:'plage', port:'port', ville:'en ville', semaphore:'sémaphore', falaise:'sur falaise', pointe:'pointe',
             aerodrome:'aérodrome', campagne:'campagne', plan_eau:"plan d'eau"},
   };
